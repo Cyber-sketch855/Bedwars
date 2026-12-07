@@ -8,7 +8,19 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const PUB = path.join(__dirname, 'public');
+// The game can be in public/index.html, or right next to this file (index.html, Bedwars.html, or any .html file).
+let PUB = path.join(__dirname, 'public');
+function findGame() {
+  const tries = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html'), path.join(__dirname, 'Bedwars.html'), path.join(__dirname, 'bedwars.html')];
+  for (const f of tries) if (fs.existsSync(f)) return f;
+  for (const dir of [path.join(__dirname, 'public'), __dirname]) {
+    try { const h = fs.readdirSync(dir).find(n => /\.html?$/i.test(n)); if (h) return path.join(dir, h); } catch (e) {}
+  }
+  return null;
+}
+const GAME = findGame();
+if (GAME) PUB = path.dirname(GAME);
+console.log(GAME ? 'Game file: ' + GAME : 'WARNING: no .html game file found next to server.js or in public/');
 const MAX_MSG = 6000;          // bytes per message from a player
 const MAX_PRES = 4096;         // bytes of one player's presence in one room
 const MAX_ROOMS_PER = 16;      // rooms one player can be in at once
@@ -21,13 +33,16 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent((req.url || '/').split('?')[0]);
   if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
-  if (u === '/' || u === '') u = '/index.html';
+  if (u === '/' || u === '' || u === '/index.html') {
+    if (!GAME) { res.writeHead(500, { 'content-type': 'text/plain' }); return res.end('The game file is missing: upload index.html next to server.js.'); }
+    return fs.readFile(GAME, (e, d) => { if (e) { res.writeHead(500); return res.end('Could not read the game file.'); } res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }); res.end(d); });
+  }
   const f = path.normalize(path.join(PUB, u));
   if (!f.startsWith(PUB)) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (err, data) => {
     if (err) {
       // any unknown page shows the game
-      return fs.readFile(path.join(PUB, 'index.html'), (e2, d2) => {
+      return fs.readFile(GAME || path.join(PUB, 'index.html'), (e2, d2) => {
         if (e2) { res.writeHead(404); return res.end('Not found'); }
         res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }); res.end(d2);
       });
