@@ -215,6 +215,7 @@ body.touch #hint{top:auto;bottom:118px}
 
 <div id="tut"><div class="tt"><span id="tutstep"></span><span id="tutx" style="cursor:pointer">End tutorial ✕</span></div><div class="tx" id="tuttx"></div><div class="tdots" id="tutdots"></div><div class="tb2" id="tutb"></div></div>
 <div id="tutask" class="screen"><div class="card" style="max-width:520px;text-align:center"><h2 style="margin:4px 0 8px">New to Bed Wars?</h2><p class="note" style="font-size:18px">Play a quick practice match first. It shows you how to move, get iron, buy blocks, build bridges and break beds. The bots stand still until you are ready.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn go big" id="tutyes">Show me how to play</button><button class="btn" id="tutno">I know how to play</button></div></div></div>
+<div id="lonline" style="position:fixed;left:12px;bottom:12px;z-index:6;color:#7dff7d;font:600 15px 'Pixelify Sans',sans-serif;text-shadow:0 2px 0 #000;pointer-events:none"></div>
 <div id="hud">
   <div id="dmg"></div>
   <div id="timer" class="sh"></div>
@@ -1467,7 +1468,27 @@ function menuTick(dt){time+=dt;wxTick(dt);lobbyT+=dt;decoTick(dt);if(inLobby&&R(
 function lobbyStats(){if(lobbyTitle)lobbyTitle.visible=true;statBoard.userData.set(PROF.coins+' coins',  '#ffd84a',PROF.wins+' wins · '+PROF.kills+' kills')}
 function nearLobby(){let b=null,bd=3.8;for(const n of lobbyNpcs){const d=Math.hypot(n.x-me.x,n.z-me.z);if(d<bd){bd=d;b=n}}return b}
 function openLobby(kind){if(kind=='rewards'){openRewards();return}if(kind=='sky'){openSkyMenu();return}if(kind=='friends'){openFriends();return}if(kind=='play')openModes();else if(kind=='servers')openServers();else if(kind=='wardrobe')openWardrobe();else{feed('<b>How to play:</b> protect your bed, collect iron and gold, buy blocks and gear, bridge to other islands and break their beds. Last team standing wins!');showTitle('','Talk to the Play NPC to start a match','#ffe066',3)}}
-function lobbyUpdate(dt){time+=dt;lobbyT+=dt;
+/* ---------- other players in the lobby: everyone shares where they stand, and we draw them ---------- */
+const LG=new Map();let lgSendT=0,lgLast='',lgLook='';
+function lobbyNetTick(dt){
+ // share where I am (a few times a second, only when it changes)
+ if(NET.room&&state=='lobby'&&me){lgSendT-=dt;if(lgSendT<=0){lgSendT=.12;const lp=[+me.x.toFixed(2),+me.y.toFixed(2),+me.z.toFixed(2),+me.yaw.toFixed(2),me.sneak?1:0,me.swing>.2?1:0];const k=lp.join();const lk=JSON.stringify(lookPack());
+   if(k!==lgLast||lk!==lgLook){const p={lp};if(lk!==lgLook)p.lk=lookPack();lgLast=k;lgLook=lk;NET.room.presence(p).catch(()=>{})}}}
+ // draw everyone else who is in the lobby
+ const here=new Set();
+ if(state=='lobby'&&NET.lobby)for(const p of NET.lobby){if(p.sameTab||p.isMe&&p.sameTab)continue;const pr=p.presence||{};const lp=pr.lp;if(!Array.isArray(lp)||lp.length<4||!lp.slice(0,4).every(Number.isFinite))continue;
+  here.add(p.peer);let g=LG.get(p.peer);const nm=cleanTxt(pr.nm)||'Player';const lkS=JSON.stringify(pr.lk||{});
+  if(g&&(g.lkS!==lkS||g.nm!==nm)){world.remove(g.e.model.g);LG.delete(p.peer);g=null}
+  if(!g){const e=newEnt(0,false,nm);e.x=lp[0];e.y=lp[1];e.z=lp[2];e.yaw=lp[3];e.byaw=lp[3];e.alive=true;
+   const lk=pr.lk&&typeof pr.lk=='object'?pr.lk:null;e.model=makeBody(lk?lookSan(lk,0):randLook(0));e.tag=nameTag(nm,'#ffffff');e.tag.position.y=2.25;e.model.g.add(e.tag);world.add(e.model.g);
+   g={e,lkS,nm};LG.set(p.peer,g)}
+  const e=g.e;const ox=e.x,oz=e.z,k=Math.min(1,dt*10);if(Math.hypot(lp[0]-e.x,lp[2]-e.z)>6){e.x=lp[0];e.y=lp[1];e.z=lp[2]}else{e.x+=(lp[0]-e.x)*k;e.y+=(lp[1]-e.y)*k;e.z+=(lp[2]-e.z)*k}
+  e.yaw+=angD(lp[3],e.yaw)*k;e.byaw=e.yaw;e.sneak=!!lp[4];if(lp[5])e.swing=1;e.swing=Math.max(0,(e.swing||0)-dt*3.3);
+  e.model.g.position.set(e.x,e.y,e.z);e.model.g.rotation.y=e.yaw;animModel(e,e.model,Math.hypot(e.x-ox,e.z-oz)/Math.max(dt,1e-3),dt)}
+ for(const [peer,g] of LG)if(!here.has(peer)){world.remove(g.e.model.g);LG.delete(peer)}
+ const n=(NET.lobby||[]).length;const el=$('#lonline');if(el){const t=state=='lobby'&&NET.st=='on'?`● ${n} player${n==1?'':'s'} online`:'';if(el.textContent!==t)el.textContent=t}}
+setInterval(()=>{if(state!='lobby'){const el=$('#lonline');if(el&&el.textContent)el.textContent=''}if(state!='lobby'&&NET.room&&lgLast){lgLast='';lgLook='';NET.room.presence({lp:null}).catch(()=>{});for(const g of LG.values())world.remove(g.e.model.g);LG.clear()}},400);
+function lobbyUpdate(dt){time+=dt;lobbyT+=dt;lobbyNetTick(dt);
  playerMove(dt);phys(me,dt);if(me.y<SURF-14){me.x=.5;me.z=9.5;me.y=SURF+1;me.vx=me.vy=me.vz=0;showTitle('','Back to the lobby','#fff',1.2)}
  me.swing=Math.max(0,me.swing-dt*3.3);animModel(me,me.model,Math.hypot(me.vx,me.vz),dt);
  for(const n of lobbyNpcs)npcLook(n,dt,lobbyT)
@@ -1532,7 +1553,7 @@ function myTag0(){const t=nameTag(pname(),'#ffffff');t.position.y=2.25;me.model.
 function applyMyLook(){if(!me||!me.model)return;world.remove(me.model.g);ME_LOOK=myLook(me.team);me.model=makeBody(ME_LOOK);world.add(me.model.g);myTag();if(invOpen)pvModel=null}
 function drawWardrobe(){if(!wR||$('#wardrobe').style.display!='grid')return;wModel.g.rotation.y=wMX*1.6+Math.sin(performance.now()/1400)*.25;wR.render(wScene,wCam)}
 function closeAll(){for(const id of MODALS)if($(id))hide(id);closeShop();if(state=='menu')homeRefresh()}
-function enterLobby(){ac();if(TUT)tutEnd(false);skyLeave();hide('#intro');netEndMatch();netInit();hide('#menu');hide('#over');hide('#pause');hide('#dead');buildLobby();state='lobby';paused=false;camMode=0;$('#hud').style.display='block';$('#hud').classList.add('lobby');lobbyStats();
+function enterLobby(){ac();if(TUT)tutEnd(false);skyLeave();hide('#intro');netEndMatch();netInit();hide('#menu');hide('#over');hide('#pause');hide('#dead');buildLobby();LG.clear();lgLast='';state='lobby';paused=false;camMode=0;$('#hud').style.display='block';$('#hud').classList.add('lobby');lobbyStats();
  showTitle('BED WARS LOBBY','Walk up to an NPC and press E','#ffe066',3);lock()}
 function clearWorld(){solClear();chests=[];lobbyNpcs=[];emit=[];birds=[];
  scene.remove(world);world=new THREE.Group();scene.add(world);
@@ -2145,7 +2166,7 @@ function sendChat(txt){const m=cleanTxt(txt,100).trim();if(!m)return;const now=p
  const tgt=NET.party||NET.room;if(tgt)tgt.presence({ch:NET.chat}).catch(()=>{});
  if(!NET.mp&&state=='play'&&!SKY)botReply(m)}
 function chatRecv(peers){NET.chatSeen=NET.chatSeen||{};for(const p of peers){if(p.sameTab||!p.presence||!Array.isArray(p.presence.ch))continue;const seen=NET.chatSeen[p.peer];let mx=seen||0;
-  for(const c of p.presence.ch){if(!c||typeof c!='object'||!(c.i>0))continue;if(seen!=null&&c.i>seen&&Date.now()-(+c.t||0)<120000)chatLine(cleanTxt(p.presence.nm)||'Player',String(c.c||'#fff'),cleanTxt(c.m,100));mx=Math.max(mx,c.i)}
+  for(const c of p.presence.ch){if(!c||typeof c!='object'||!(c.i>0))continue;if(seen!=null&&c.i>seen)chatLine(cleanTxt(p.presence.nm)||'Player',String(c.c||'#fff'),cleanTxt(c.m,100));mx=Math.max(mx,c.i)}
   if(seen==null){for(const c of p.presence.ch)if(c&&c.i>0&&Date.now()-(+c.t||0)<20000&&!(c.i<=mx-3))chatLine(cleanTxt(p.presence.nm)||'Player',String(c.c||'#fff'),cleanTxt(c.m,100))}
   NET.chatSeen[p.peer]=mx}}
 const BOTSAY={bed:['Your bed is mine!','Bed gone!','GG on that bed','too easy'],killed:['nooo','lag!!','I\'ll be back','no fair'],kill:['ez','gg','sit down','get good'],gg:['gg','gg wp','gg!'],hi:['hi!','hey','hello there','sup']};
@@ -2973,7 +2994,7 @@ $('#quit').onclick=()=>{if(state=='lobby')toMenu();else enterLobby()};$('#tomenu
 const _sp=setPause;
 
 buildLobby();state='menu';hide('#load');runIntro();requestAnimationFrame(loop);
-window.__bw={get selId(){return selId},get selSlot(){return selSlot},get paused(){return paused},get camMode(){return camMode},closeAll,skyPlace:(e,id,h)=>skyPlaceSpecial(e,id,h),lightAt,META,animModel,get keys(){return keys},get gens(){return gens},get chests(){return chests},get CFG(){return CFG},applyTheme,NET,placeBlock,hurt,startSky,skyBreak,skyStore,get skyData(){return skyData},get plants(){return plants},get mobs(){return mobs},newMob,get drops(){return drops},skyGive,fstep,get FL(){return FL},get FQ(){return FQ},setFluid,addXP,get skyClock(){return skyClock},set skyClock(v){skyClock=v},openCraft,get SKY(){return SKY},ray,lookDir,eye,setB,phys,get SOL(){return SOL},solidAt,get npcs(){return npcs},get deco(){return deco},lobbyUp:lobbyUpdate,breakBed,endNow:checkWin,enterLobby,lobby:()=>({npcs:lobbyNpcs.length}),setCFG:c=>{CFG=Object.assign(CFG,c)},PROF,openModes,openServers,openWardrobe,BOWZ,use:useItem,anim:(e,sp,dt)=>animModel(e,e.model,sp,dt),melee,BOWD,BOWI,shoot:shootArrow,arrowStep,get proj(){return proj},draw:(on,t)=>{drawing=on;drawT=t},fov:()=>camera.fov,get,FPR,fpRefresh,icon,mus:()=>MUS,get ents(){return ents},get teams(){return teams},get me(){return me},update,start:start0,setDiff:d=>DIFF=d,get time(){return time},buy,get state(){return state},
+window.__bw={sendChat:t=>sendChat(t),get LG(){return LG},get selId(){return selId},get selSlot(){return selSlot},get paused(){return paused},get camMode(){return camMode},closeAll,skyPlace:(e,id,h)=>skyPlaceSpecial(e,id,h),lightAt,META,animModel,get keys(){return keys},get gens(){return gens},get chests(){return chests},get CFG(){return CFG},applyTheme,NET,placeBlock,hurt,startSky,skyBreak,skyStore,get skyData(){return skyData},get plants(){return plants},get mobs(){return mobs},newMob,get drops(){return drops},skyGive,fstep,get FL(){return FL},get FQ(){return FQ},setFluid,addXP,get skyClock(){return skyClock},set skyClock(v){skyClock=v},openCraft,get SKY(){return SKY},ray,lookDir,eye,setB,phys,get SOL(){return SOL},solidAt,get npcs(){return npcs},get deco(){return deco},lobbyUp:lobbyUpdate,breakBed,endNow:checkWin,enterLobby,lobby:()=>({npcs:lobbyNpcs.length}),setCFG:c=>{CFG=Object.assign(CFG,c)},PROF,openModes,openServers,openWardrobe,BOWZ,use:useItem,anim:(e,sp,dt)=>animModel(e,e.model,sp,dt),melee,BOWD,BOWI,shoot:shootArrow,arrowStep,get proj(){return proj},draw:(on,t)=>{drawing=on;drawT=t},fov:()=>camera.fov,get,FPR,fpRefresh,icon,mus:()=>MUS,get ents(){return ents},get teams(){return teams},get me(){return me},update,start:start0,setDiff:d=>DIFF=d,get time(){return time},buy,get state(){return state},
  cam:(x,y,z,lx,ly,lz)=>{state='shot';camera.position.set(x,y,z);camera.lookAt(lx,ly,lz)},render:()=>renderer.render(scene,camera),setPause,get over(){return over}};
 }
 </script>
