@@ -55,6 +55,12 @@ canvas{display:block}
 #dmg{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(220,0,0,.0);transition:box-shadow .25s}
 #dead{position:absolute;inset:0;background:rgba(120,0,0,.35);display:none;place-items:center;text-align:center}
 #dead h1{font-size:64px;margin:0}
+#tut{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;width:min(560px,92vw);background:rgba(20,22,34,.92);border:3px solid #ffd84a;color:#fff;padding:12px 16px 12px;font:17px 'Pixelify Sans',sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.4);display:none;pointer-events:auto}
+#tut .tt{display:flex;justify-content:space-between;align-items:center;color:#ffd84a;font-size:15px;margin-bottom:6px}
+#tut .tx{font-size:19px;line-height:1.35}#tut .tx b{color:#7cf}#tut .tdots{display:flex;gap:4px;margin-top:9px}#tut .tdots i{flex:1;height:6px;background:#3a3d55}#tut .tdots i.d{background:#55e05a}#tut .tdots i.c{background:#ffd84a}
+#tut .tb2{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#tut button{font:600 15px 'Pixelify Sans',sans-serif;padding:6px 12px;border:2px solid rgba(255,255,255,.45);background:#2e3250;color:#fff;cursor:pointer}#tut button.go{background:#3d8a2a;border-color:#8fe07a}
+#tut.ok{border-color:#55e05a}#tut.low{top:auto;bottom:10px}#tut .chk{color:#55e05a}
+body.touch #tut{top:6px;left:auto;right:auto;left:50%;width:min(400px,48vw);font-size:13px;padding:6px 10px;border-width:2px}body.touch #tut .tx{font-size:14px;line-height:1.25}body.touch #tut .tt{font-size:12px;margin-bottom:3px}body.touch #tut .tdots{margin-top:5px}body.touch #tut .tdots i{height:4px}body.touch #tut .tb2{margin-top:5px}body.touch #tut button{padding:3px 8px;font-size:13px}
 #timer{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:18px;background:rgba(0,0,0,.35);padding:2px 12px}
 .screen{position:fixed;inset:0;display:none;place-items:center;z-index:5}
 .card{background:var(--panel);border:3px solid rgba(255,255,255,.12);box-shadow:0 10px 0 rgba(0,0,0,.35);padding:clamp(18px,3vw,32px);width:min(560px,94vw);max-height:94vh;overflow:auto}
@@ -178,7 +184,8 @@ button.icell{cursor:pointer}button.icell:hover{background:rgba(255,255,255,.18)}
 /* touch controls */
 canvas{touch-action:none}
 #touch{position:fixed;inset:0;z-index:4;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#tlook{position:absolute;right:0;top:0;bottom:0;width:62%}
+#tlook{position:absolute;right:0;top:0;bottom:0;width:62%}#touch{pointer-events:none}#touch>*{pointer-events:auto}body.touch #hud{z-index:5}body.touch #hotbar,body.touch #hotbar .slot,body.touch #offslot{pointer-events:auto}body.touch #hotbar .slot{min-width:40px;min-height:40px}
+#te{width:92px;border-radius:14px;font-size:14px}#chatbtns{position:absolute;left:12px;bottom:72px;display:none;gap:8px;pointer-events:auto}#chatbtns button{font:600 16px 'Pixelify Sans',sans-serif;padding:8px 16px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.6);color:#fff;border-radius:8px}
 #tjoy{position:absolute;left:28px;bottom:28px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35)}
 #tknob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.45);border:3px solid rgba(0,0,0,.25)}
 .tb{position:absolute;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.38);border:3px solid rgba(255,255,255,.45);color:#fff;font:600 15px "Pixelify Sans",sans-serif;text-shadow:1px 1px 0 #000}
@@ -201,11 +208,13 @@ body.touch #hint{top:auto;bottom:118px}
 <body>
 <div id="touch"><div id="tlook"></div><div id="tjoy"><div id="tknob"></div></div>
   <div class="tb big" id="thit">Hit</div><div class="tb big" id="tuse">Use</div><div class="tb big" id="tjump">Jump</div>
-  <div class="tb mid" id="tsneak">Sneak</div><div class="tb mid" id="trun">Run</div><div class="tb mid" id="te">E</div><div class="tb mid" id="tcraft">Craft</div>
+  <div class="tb mid" id="tsneak">Sneak</div><div class="tb mid" id="trun">Run</div><div class="tb mid" id="te">Inventory</div><div class="tb mid" id="tcraft">Craft</div>
   <div class="tb sm" id="tpause">II</div><div class="tb sm" id="tchat">Chat</div><div class="tb sm" id="tcam">Cam</div></div>
 <div id="tturn" class="sh">Turn your phone sideways to play</div>
 <div id="load" class="screen" style="display:grid"><div class="sh" style="font-size:28px">Loading blocks…</div></div>
 
+<div id="tut"><div class="tt"><span id="tutstep"></span><span id="tutx" style="cursor:pointer">End tutorial ✕</span></div><div class="tx" id="tuttx"></div><div class="tdots" id="tutdots"></div><div class="tb2" id="tutb"></div></div>
+<div id="tutask" class="screen"><div class="card" style="max-width:520px;text-align:center"><h2 style="margin:4px 0 8px">New to Bed Wars?</h2><p class="note" style="font-size:18px">Play a quick practice match first. It shows you how to move, get iron, buy blocks, build bridges and break beds. The bots stand still until you are ready.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn go big" id="tutyes">Show me how to play</button><button class="btn" id="tutno">I know how to play</button></div></div></div>
 <div id="hud">
   <div id="dmg"></div>
   <div id="timer" class="sh"></div>
@@ -213,7 +222,8 @@ body.touch #hint{top:auto;bottom:118px}
   <div id="cross"></div>
   <div id="side"></div>
   <div id="feed"></div>
-  <input id="chatin" maxlength="100" autocomplete="off" placeholder="Say something · Enter sends · Esc closes" aria-label="Chat message">
+  <input id="chatin" maxlength="100" autocomplete="off" placeholder="Say something · Enter sends · Esc closes" aria-label="Chat message" enterkeyhint="send">
+  <div id="chatbtns"><button id="chatsend">Send</button><button id="chatclose">Close</button></div>
   <div id="res"></div>
   <div id="title"><h1 class="sh"></h1><h2 class="sh"></h2></div>
   <div id="hint" class="sh"></div>
@@ -241,7 +251,7 @@ body.touch #hint{top:auto;bottom:118px}
       <button class="btn" id="hsky">Skyblock</button>
       <button class="btn" id="quick">Quick play · Solos</button>
       <div class="h2c"><button class="btn" id="hward">Wardrobe</button><button class="btn" id="hrw">Daily rewards</button></div>
-      <button class="btn" id="hset">Settings</button>
+      <div class="h2c"><button class="btn" id="hhow">How to play</button><button class="btn" id="hset">Settings</button></div>
     </div>
     <div class="hfoot sh"><span id="hname"></span><span id="hcoins" class="coin"></span></div>
   </div>
@@ -1522,7 +1532,7 @@ function myTag0(){const t=nameTag(pname(),'#ffffff');t.position.y=2.25;me.model.
 function applyMyLook(){if(!me||!me.model)return;world.remove(me.model.g);ME_LOOK=myLook(me.team);me.model=makeBody(ME_LOOK);world.add(me.model.g);myTag();if(invOpen)pvModel=null}
 function drawWardrobe(){if(!wR||$('#wardrobe').style.display!='grid')return;wModel.g.rotation.y=wMX*1.6+Math.sin(performance.now()/1400)*.25;wR.render(wScene,wCam)}
 function closeAll(){for(const id of MODALS)if($(id))hide(id);closeShop();if(state=='menu')homeRefresh()}
-function enterLobby(){ac();skyLeave();hide('#intro');netEndMatch();netInit();hide('#menu');hide('#over');hide('#pause');hide('#dead');buildLobby();state='lobby';paused=false;camMode=0;$('#hud').style.display='block';$('#hud').classList.add('lobby');lobbyStats();
+function enterLobby(){ac();if(TUT)tutEnd(false);skyLeave();hide('#intro');netEndMatch();netInit();hide('#menu');hide('#over');hide('#pause');hide('#dead');buildLobby();state='lobby';paused=false;camMode=0;$('#hud').style.display='block';$('#hud').classList.add('lobby');lobbyStats();
  showTitle('BED WARS LOBBY','Walk up to an NPC and press E','#ffe066',3);lock()}
 function clearWorld(){solClear();chests=[];lobbyNpcs=[];emit=[];birds=[];
  scene.remove(world);world=new THREE.Group();scene.add(world);
@@ -1643,7 +1653,7 @@ const AXM=[1,2,3,4.5,6];
 function breakTime(b,pick,axe){if(isBed(b))return BREAK.bed;if(b>=20&&b<28)return BREAK.wool;const base=b==B.PLANK?BREAK.plank:b==B.END?BREAK.end:b==B.OBS?BREAK.obs:1;return base/(b==B.PLANK?AXM[axe||0]:PMUL[pick])}
 function canPlace(x,y,z){if(SKY){const c=get(x,y,z);return y>=2&&y<=90&&((Math.abs(x)<=110&&Math.abs(z)<=110)||(x>=230&&x<=380&&Math.abs(z)<=80))&&(!c||isFluid(c))&&!overlapsEnt(x,y,z)}return y>=12&&y<=36&&Math.abs(x)<=125&&Math.abs(z)<=125&&!get(x,y,z)&&!overlapsEnt(x,y,z)&&!gens.some(g=>g.kind!='iron'&&g.kind!='gold'?false:Math.abs(g.x-x)<1&&Math.abs(g.z-z)<1&&y==SURF+1)}
 let lastPlaceT=-9;
-function placeBlock(e,x,y,z,id){if(!canPlace(x,y,z)||e.it[id]<=0)return false;if(e==me)lastPlaceT=time;if(SKY)skyStat('place',1);e.it[id]--;setB(x,y,z,id=='wool'?B.WOOL+e.team:BT(id),true);if(NET.mp&&!NET.applying)netEmit('pl',{x,y,z,b:get(x,y,z),m:META.get(key(x,y,z))|0});sfx('place',x,y,z);return true}
+function placeBlock(e,x,y,z,id){if(!canPlace(x,y,z)||e.it[id]<=0)return false;if(e==me){lastPlaceT=time;if(TUT){TUT.placed++;TUT.mine.push(key(x,y,z))}}if(SKY)skyStat('place',1);e.it[id]--;setB(x,y,z,id=='wool'?B.WOOL+e.team:BT(id),true);if(NET.mp&&!NET.applying)netEmit('pl',{x,y,z,b:get(x,y,z),m:META.get(key(x,y,z))|0});sfx('place',x,y,z);return true}
 function removeBlock(x,y,z){const b=get(x,y,z);if(!b)return;setB(x,y,z,0);if(NET.mp&&!NET.applying)netEmit('rm',{x,y,z});const tc=isBed(b)?new THREE.Color(TEAMS[b-30].c):tileCol[ftile(b,0)];burst(x+.5,y+.5,z+.5,tc,8);sfx('brk',x,y,z)}
 function explode(x,y,z,r,breakEnd,owner,pow){
  for(let bx=Math.floor(x-r);bx<=x+r;bx++)for(let by=Math.floor(y-r);by<=y+r;by++)for(let bz=Math.floor(z-r);bz<=z+r;bz++){
@@ -2001,7 +2011,7 @@ const selBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometr
 const crack=new THREE.Mesh(new THREE.BoxGeometry(1.01,1.01,1.01),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:0,depthWrite:false}));scene.add(crack);
 let stepT=0;
 function update(dt){
- time+=dt;
+ time+=dt;tutTick(dt);
  if(SKY)skyTick(dt);
  if(!SKY&&EVENTS[evI]&&time>=EVENTS[evI].t){const ev=EVENTS[evI++];if(ev.n!='Bed gone'&&ev.n!='Game end')announce(ev.n.split(' ')[0]+' generators upgraded to tier '+ev.n.split(' ')[1]+'!',ev.n.startsWith('D')?RES.diamond.c:RES.emerald.c);ev.f()}
  // human input
@@ -2019,7 +2029,7 @@ function update(dt){
  for(const e of ents){
   if(e.remote){netProxy(e,dt);continue}
   if(!e.alive){if(!e.elim&&e.respawn>0){e.respawn-=dt;if(e.respawn<=0){spawnEnt(e);if(e==me)hide('#dead')}}continue}
-  if(e.bot&&!over&&!e.remote)botThink(e,dt);
+  if(e.bot&&!over&&!e.remote&&!(TUT&&TUT.mode=='bw'&&!TUT.fight))botThink(e,dt);
   phys(e,dt);
   if(e.y<(THEME=='lava'||THEME=='nether'?3.6:2)){const lv=THEME=='lava'||THEME=='nether';if(lv)burst(e.x,4,e.z,'#ff7a1a',16);die(e,lv?'lava':'void');continue}
   e.hurtT-=dt;e.swing=Math.max(0,e.swing-dt*3.3);
@@ -2100,7 +2110,7 @@ if(IS_TOUCH){document.body.classList.add('touch');lockOK=false;
  const jmove=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width/2;let dx=(e.clientX-cx)/R0,dy=(e.clientY-cy)/R0;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}TJ.x=dx;TJ.y=dy;knob.style.transform=`translate(${dx*R0*.7}px,${dy*R0*.7}px)`;if(dy<-.93)sprintOn=true};
  joy.addEventListener('pointerdown',e=>{e.preventDefault();ac();joy.setPointerCapture(e.pointerId);TJ.on=true;TJ.id=e.pointerId;jmove(e)});
  joy.addEventListener('pointermove',e=>{if(TJ.on&&e.pointerId==TJ.id)jmove(e)});
- const jend=e=>{if(e.pointerId!=TJ.id)return;TJ.on=false;TJ.x=TJ.y=0;knob.style.transform='';sprintOn=false};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+ const jend=e=>{if(e.pointerId!=TJ.id)return;TJ.on=false;TJ.x=TJ.y=0;knob.style.transform='';sprintOn=!!(window.__runLock&&window.__runLock())};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
  const look=$('#tlook');let lp=null;
  look.addEventListener('pointerdown',e=>{e.preventDefault();ac();look.setPointerCapture(e.pointerId);lp={id:e.pointerId,x:e.clientX,y:e.clientY}});
  look.addEventListener('pointermove',e=>{if(!lp||e.pointerId!=lp.id||!me)return;const k=.0058;me.yaw-=(e.clientX-lp.x)*k;me.pitch=clamp(me.pitch-(e.clientY-lp.y)*k,-1.55,1.55);lp.x=e.clientX;lp.y=e.clientY});
@@ -2110,18 +2120,23 @@ if(IS_TOUCH){document.body.classList.add('touch');lockOK=false;
  hold('#thit',()=>actDown(0),()=>actUp(0));hold('#tuse',()=>actDown(2),()=>actUp(2));
  hold('#tjump',()=>{keys.Space=true},()=>{keys.Space=false});
  hold('#tsneak',()=>{keys.ShiftLeft=!keys.ShiftLeft;$('#tsneak').classList.toggle('lock',keys.ShiftLeft);$('#tsneak').style.background=keys.ShiftLeft?'rgba(255,215,90,.5)':''});
- hold('#trun',()=>{sprintOn=true});hold('#te',()=>key('KeyE'));hold('#tcraft',()=>key('KeyC'));hold('#tcam',()=>key('KeyV'));
+ let runLock=false;window.__runLock=()=>runLock;hold('#trun',()=>{runLock=!runLock;sprintOn=runLock;$('#trun').style.background=runLock?'rgba(120,220,255,.5)':''});hold('#te',()=>key('KeyE'));hold('#tcraft',()=>key('KeyC'));hold('#tcam',()=>key('KeyV'));
  hold('#tpause',()=>setPause(true));hold('#tchat',()=>openChat(''));
- $('#hotbar').addEventListener('pointerdown',e=>{const sl=e.target.closest('.slot');if(!sl||!me)return;const i=[...$('#hotbar').children].indexOf(sl),l=hotbar();if(SKY&&i>=0&&i<9){selSlot=i;fpRefresh();return}if(l[i]){selId=l[i];fpRefresh()}});
+ $('#hotbar').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const sl=e.target.closest('.slot');if(!sl||!me)return;tone(700,.03,'square',.03);const i=[...$('#hotbar').children].indexOf(sl),l=hotbar();if(SKY&&i>=0&&i<9){selSlot=i;fpRefresh();return}if(l[i]){selId=l[i];fpRefresh()}});
  $('#offslot').addEventListener('pointerdown',()=>key('KeyF'))}
+// on phones, texts that name keyboard keys name the on-screen buttons instead
+if(IS_TOUCH){const swap=t=>t.replace(/Press E or right-click/g,'Tap Use').replace(/[Pp]ress E\b/g,m=>m[0]=='P'?'Tap Use':'tap Use').replace(/shop with E\b/g,'shop with Use').replace(/[Pp]ress C\b/g,m=>m[0]=='P'?'Tap Craft':'tap Craft').replace(/[Pp]ress T\b/g,m=>m[0]=='P'?'Tap Chat':'tap Chat').replace(/\bright-click\b/g,'Use').replace(/\bleft-click\b/g,'Hit');
+ const fix=n=>{if(n.nodeType==3){const v=swap(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.childNodes)for(const c of n.childNodes)fix(c)};
+ const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type=='characterData')fix(m.target);else for(const n of m.addedNodes)fix(n)}});
+ for(const id of ['#hud','#shop','#inv','#craft','#chest']){const e=$(id);if(e){fix(e);mo.observe(e,{subtree:true,childList:true,characterData:true})}}}
 let touchShown=null;
 function touchTick(){if(!IS_TOUCH)return;const on=(state=='play'||state=='lobby')&&!paused&&!shopOpen&&!chatOpen;if(on!==touchShown){touchShown=on;$('#touch').style.display=on?'block':'none';if(!on){TJ.on=false;TJ.x=TJ.y=0;$('#tknob').style.transform='';mouseL=mouseR=false;keys.Space=false}}
  $('#tcraft').style.display=SKY?'grid':'none';$('#tturn').style.display=on&&innerHeight>innerWidth?'block':'none'}
 document.addEventListener('click',e=>{if(e.target.closest('.xbtn')){closeAll();lock()}});
 /* ---------------- chat ---------------- */
 let chatOpen=false,chatLast=0;
-function openChat(pre){if(state!='play'&&state!='lobby')return;chatOpen=true;for(const k in keys)keys[k]=false;mouseL=mouseR=false;drawing=false;const i=$('#chatin');i.value=pre||'';i.style.display='block';$('#feed').classList.add('open');renderFeedAll();i.focus();unlock()}
-function closeChat(){if(!chatOpen)return;chatOpen=false;const i=$('#chatin');i.blur();i.style.display='none';$('#feed').classList.remove('open');$('#feed').innerHTML='';lock()}
+function openChat(pre){if(state!='play'&&state!='lobby')return;chatOpen=true;for(const k in keys)keys[k]=false;mouseL=mouseR=false;drawing=false;const i=$('#chatin');i.value=pre||'';i.style.display='block';$('#feed').classList.add('open');renderFeedAll();i.focus();unlock();if(IS_TOUCH){$('#chatbtns').style.display='flex';i.placeholder='Say something'}}
+function closeChat(){if(!chatOpen)return;chatOpen=false;$('#chatbtns').style.display='none';const i=$('#chatin');i.blur();i.style.display='none';$('#feed').classList.remove('open');$('#feed').innerHTML='';lock()}
 function chatLine(name,c,msg){const d=`<span class="cht">&lt;<b style="color:${/^#[0-9a-fA-F]{6}$/.test(c)?c:'#fff'}">${esc(name)}</b>&gt; ${esc(msg)}</span>`;feed(d);if(state=='lobby'||state=='play')noise(.04,.03,2400)}
 const myChatCol=()=>state=='play'&&!SKY&&me?TEAMS[me.team].c:'#ffe066';
 function sendChat(txt){const m=cleanTxt(txt,100).trim();if(!m)return;const now=performance.now();if(now-chatLast<700){feed('<span style="color:#aaa">Slow down a little.</span>');return}chatLast=now;
@@ -2136,14 +2151,60 @@ function chatRecv(peers){NET.chatSeen=NET.chatSeen||{};for(const p of peers){if(
 const BOTSAY={bed:['Your bed is mine!','Bed gone!','GG on that bed','too easy'],killed:['nooo','lag!!','I\'ll be back','no fair'],kill:['ez','gg','sit down','get good'],gg:['gg','gg wp','gg!'],hi:['hi!','hey','hello there','sup']};
 function botSay(e,k,p){if(NET.mp||!e||!e.bot||R()>(p||1))return;const l=BOTSAY[k];setTimeout(()=>{if(state=='play')chatLine(e.name,TEAMS[e.team].c,l[Math.floor(Math.random()*l.length)])},500+Math.random()*1500)}
 function botReply(m){const t=m.toLowerCase();const k=/\bgg\b/.test(t)?'gg':/\b(hi|hello|hey|sup)\b/.test(t)?'hi':null;if(!k)return;const bs=ents.filter(e=>e.bot&&!e.elim);for(let n=0;n<Math.min(2,bs.length);n++)botSay(bs[Math.floor(Math.random()*bs.length)],k,.8)}
+$('#chatsend').addEventListener('click',()=>{const v=$('#chatin').value;closeChat();sendChat(v)});$('#chatclose').addEventListener('click',()=>closeChat());
 $('#chatin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter'){const v=$('#chatin').value;closeChat();sendChat(v)}else if(e.key=='Escape'){closeChat()}});
 /* ---------------- multiplayer: everyone with this page open meets in its room ---------------- */
 const NET={st:'off',room:null,myPeer:null,lobby:[],party:null,code:null,host:false,members:[],hostPeer:null,cfg:{game:'bw',isl:'',map:'sky',mode:'solos',diff:'normal',bots:true,together:false},start:null,
  mp:false,ep:0,lastEp:0,seq:0,ev:[],seen:{},applying:false,sendT:0,bysid:new Map(),gone:{},chkT:0};let MP=null;
 const pname=()=>String(PROF.name||'Player').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim().slice(0,16)||'Player';
 const cleanTxt=(t,n)=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').slice(0,n||16);
-async function netInit(){if(NET.st!='off')return;NET.st='connecting';renderFriends();
- try{if(!window.claude||typeof window.claude.use!='function')throw 0;const r=await window.claude.use('room');if(!r)throw 0;NET.room=r;NET.st='on';
+/* On a normal website (Render) there is no Claude room, so the game talks to its own server over a WebSocket.
+   wsRoomApi() offers the same calls the game uses from Claude's room: presence, onPeers, peers, join, leave. */
+function wsRoomApi(){return new Promise(done=>{
+ if(!/^https?:$/.test(location.protocol)){done(null);return}
+ let ws=null,me=null,open=false,jid=0,first=true,tries=0;const R=new Map(),waits=new Map();
+ const peerObj=(p,pres)=>Object.freeze({peer:p,presence:Object.freeze(pres||{}),isMe:p===me,sameTab:p===me,kind:'viewer',guest:false,by:null,updatedAt:Date.now()});
+ const tx=o=>{if(ws&&ws.readyState===1){try{ws.send(JSON.stringify(o))}catch(e){}}};
+ function room(name){if(R.has(name))return R.get(name).api;
+  const st={name,peers:new Map(),mine:{},hs:[],pj:[],pl:[],pu:[],snap:Object.freeze([]),tm:0,ready:false};
+  const flush=()=>{st.tm=0;st.snap=Object.freeze([...st.peers.values()]);const ch={peers:st.snap,joined:st.pj,left:st.pl,updated:st.pu};st.pj=[];st.pl=[];st.pu=[];for(const h of st.hs.slice()){try{h.fn(ch)}catch(e){console.error(e)}}};
+  st.queue=()=>{if(!st.tm)st.tm=setTimeout(flush,16)};
+  st.api={name,
+   presence(patch){if(!patch||typeof patch!='object')return Promise.reject({code:'invalid_argument'});const next=Object.assign({},st.mine);for(const [k,v] of Object.entries(patch)){if(v===null)delete next[k];else next[k]=v}
+    if(JSON.stringify(next).length>4096)return Promise.reject({code:'invalid_argument',message:'presence over 4 KiB'});st.mine=next;
+    if(me){const o=peerObj(me,next);st.peers.set(me,o);st.pu.push(o);st.queue()}tx({t:'pres',r:name,p:patch});return Promise.resolve()},
+   onPeers(fn,err){const h={fn,err};st.hs.push(h);setTimeout(()=>{if(st.hs.includes(h)){try{fn({peers:st.snap,joined:st.snap,left:[],updated:[]})}catch(e){console.error(e)}}},0);return()=>{st.hs=st.hs.filter(x=>x!==h)}},
+   peers(){return st.snap},connected(){return open},
+   onConnection(fn){setTimeout(()=>fn(open),0);return()=>{}},
+   leave(){tx({t:'leave',r:name});R.delete(name);st.hs=[];return Promise.resolve()},
+   on(){return()=>{}},emit(){return Promise.resolve()}};
+  R.set(name,st);return st.api}
+ const lobbyApi=room('lobby');lobbyApi.join=name=>{if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(name))return Promise.reject({code:'invalid_argument'});if(R.has(name)&&R.get(name).ready)return Promise.resolve(R.get(name).api);
+  const api=room(name);const id=++jid;return new Promise((ok,no)=>{waits.set(id,{ok:()=>ok(api),no});tx({t:'join',r:name,id});setTimeout(()=>{if(waits.has(id)){waits.delete(id);R.delete(name);no({code:'upstream_error'})}},10000)})};
+ function connect(){try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){if(first){first=false;done(null)}return}
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m||typeof m!='object')return;
+   if(m.t=='hello'){me=m.peer;open=true;tries=0;
+    // join (or re-join after a reconnect) every room we are in, lobby first
+    for(const [name,st] of R){st.peers.clear();st.ready=false;tx({t:'join',r:name,id:name=='lobby'?-1:0})}
+    return}
+   const st=R.get(m.r);
+   if(m.t=='joined'){if(st){st.ready=true;st.peers.clear();for(const q of m.peers||[])st.peers.set(q.peer,peerObj(q.peer,q.peer===me?st.mine:q.presence));if(!st.peers.has(me))st.peers.set(me,peerObj(me,st.mine));
+     st.pj=[...st.peers.values()];st.queue();if(Object.keys(st.mine).length)tx({t:'pres',r:m.r,p:st.mine})}
+    const w=waits.get(m.id);if(w){waits.delete(m.id);w.ok()}
+    if(m.r=='lobby'&&first){first=false;done(lobbyApi)}return}
+   if(m.t=='joinerr'){const w=waits.get(m.id);if(w){waits.delete(m.id);R.delete(m.r);w.no({code:m.code||'upstream_error'})}if(m.r=='lobby'&&first){first=false;done(null)}return}
+   if(!st)return;
+   if(m.t=='join'){const o=peerObj(m.peer,m.presence);st.peers.set(m.peer,o);st.pj.push(o);st.queue()}
+   else if(m.t=='left'){const o=st.peers.get(m.peer);if(o){st.peers.delete(m.peer);st.pl.push(o);st.queue()}}
+   else if(m.t=='pres'){const old=st.peers.get(m.peer);const pres=Object.assign({},old?old.presence:{});for(const [k,v] of Object.entries(m.p||{})){if(v===null)delete pres[k];else pres[k]=v}const o=peerObj(m.peer,pres);st.peers.set(m.peer,o);(old?st.pu:st.pj).push(o);st.queue()}};
+  ws.onclose=()=>{const was=open;open=false;if(first&&!me){first=false;done(null);return}
+   // others see us leave; show only ourselves until we are back
+   for(const st of R.values()){const mine=st.peers.get(me);st.pl.push(...[...st.peers.values()].filter(o=>o!==mine));st.peers.clear();if(mine)st.peers.set(me,mine);st.queue()}
+   if(tries++<30)setTimeout(connect,Math.min(8000,800*tries))};
+  ws.onerror=()=>{}}
+ connect();setTimeout(()=>{if(first){first=false;done(null)}},9000)})}
+async function netInit(){if(NET.st!='off'&&NET.st!='na')return;NET.st='connecting';renderFriends();
+ try{let r=null;if(window.claude&&typeof window.claude.use=='function'){NET.via='claude';r=await window.claude.use('room')}if(!r){NET.via='server';r=await wsRoomApi()}if(!r)throw 0;NET.room=r;NET.st='on';
   r.onPeers(ch=>{NET.lobby=ch.peers;const m=ch.peers.find(p=>p.sameTab);if(m)NET.myPeer=m.peer;if(!NET.party)chatRecv(ch.peers);renderFriends()},e=>{NET.st='na';renderFriends()});
   netLobbyPres()}catch(e){NET.st='na'}renderFriends()}
 function netLobbyPres(){if(!NET.room)return;NET.room.presence({nm:pname(),party:NET.code&&NET.host?{c:NET.code,n:NET.members.length,m:NET.cfg.mode,g:NET.cfg.game,run:NET.mp?1:0}:null}).catch(()=>{})}
@@ -2254,8 +2315,8 @@ function openFriends(){netInit();modal('#friends');$('#fname').value=PROF.name||
 function renderFriends(){if(!$('#friends')||$('#friends').style.display!='grid')return;
  const st=NET.st;$('#fstat').textContent=st=='on'?NET.lobby.length+' here now':st=='connecting'?'Connecting…':'';
  $('#fna').style.display=st=='na'||st=='connecting'?'block':'none';$('#fon').style.display=st=='on'?'block':'none';
- if(st=='connecting')$('#fna').textContent='Connecting to the game room…';
- if(st=='na')$('#fna').innerHTML='Playing with friends needs the game to be open on claude.ai while you are signed in.<br><br><b>How to play together:</b> share this game with your friends from claude.ai using the Share button (invite them by email). When everyone has it open at the same time, one of you creates a party here and the others join it.';
+ if(st=='connecting')$('#fna').textContent='Connecting to the game server… (the first visit of the day can take up to a minute while the server wakes up)';
+ if(st=='na')$('#fna').innerHTML=location.protocol=='file:'?'Playing with friends needs the game to be opened from its website, not from a downloaded file.':'Could not reach the game server. Check your internet and press Play with friends again in a moment.<br><br><b>How to play together:</b> send your friends this website\'s link. When everyone has it open, one of you creates a party here and the others press Join.';
  if(st!='on')return;
  $('#fnoparty').style.display=NET.party?'none':'block';$('#fparty').style.display=NET.party?'block':'none';
  if(!NET.party){const ps=NET.lobby.filter(p=>!p.sameTab&&p.presence&&p.presence.party&&typeof p.presence.party=='object');
@@ -2367,7 +2428,7 @@ function skyIsland(){const L=(x,z)=>(x>=-1&&x<=4&&z>=-1&&z<=1)||(x>=-1&&x<=1&&z>
 function skyNew(hard){return{v:2,hard:!!hard,blocks:null,st:{cob:0,log:0,plank:0,sap:0,tree:0,tool:0,place:0,sell:0,size:0,tall:0,kill:0},done:[],it:{dirt:4,sapling:1,apple:2},tools:{pick:1,axe:1,sword:0},
  chest:{sapling:2,dirt:12,seeds:4,bread:3,ingot:3},sap:[],pos:null,xp:0,lvl:1,food:20,sat:5,hp:20,clock:.08,day:1,beds:[],loot:{dia:10},nloot:{gold_i:6,dia:2,obs:4,glowdust:8,quartz:6}}}
 const skyGuest=()=>NET.mp&&MP&&MP.sky&&!NET.host;
-function startSky(id,name,opt){ac();closeAll();hide('#intro');if(id===true||id===false)id=id?null:(skyList()[0]||{}).id;opt=opt||{};
+function startSky(id,name,opt){if(TUT)tutEnd(false);setTimeout(()=>{if(SKY&&!PROF.tutSky&&!skyGuest()&&!TUT)tutStart('sky')},1500);ac();closeAll();hide('#intro');if(id===true||id===false)id=id?null:(skyList()[0]||{}).id;opt=opt||{};
  skyData=opt.data||(id&&skyLoad(id))||skyNew(opt.hard);const fresh=!skyData.blocks;skyData.id=skyData.id||id||skyNewId();if(!skyData.name)skyData.name=cleanTxt(name||'My island',24);
  skyData.st=Object.assign(skyNew().st,skyData.st||{});skyData.done=skyData.done||[];skyData.beds=Array.isArray(skyData.beds)?skyData.beds:[];
  if(!skyData.loot)skyData.loot={dia:10};if(!skyData.nloot)skyData.nloot=skyNew().nloot;
@@ -2410,7 +2471,7 @@ function startSky(id,name,opt){ac();closeAll();hide('#intro');if(id===true||id==
  showTitle(skyData.name.toUpperCase(),fresh?(skyData.hard?'Hardcore: you only get one life!':'Mine the cobblestone between the water and lava!'):'Welcome back to your island','#7dff6a',3.5);if(!skyGuest())skyStore();
  if(fresh){feed('<b style="color:#7dff6a">Welcome to Skyblock!</b> Mine the cobblestone next to the lava, chop the tree, then press C to craft.');feed('Monsters come out at night, so build a shelter and a bed. Far away, a light beam marks a treasure chest.')}
  else feed('Day '+skyDay+'. Press C for crafting, the furnace and the trader.');lock()}
-function skyLeave(){if(!SKY)return;if(skyGuest())skyGuestSave();skyStore();SKY=false;HB=HB0;plants.clear();for(const d of drops)world.remove(d.m);drops=[];for(const m of mobs)world.remove(m.model.g);mobs=[];npcs=[];FLON=false;FQ.clear();skyLight(1);applyTheme('sky');if(SUNM){SUNM.position.set(140,170,-230);HALO.position.set(139,169,-229);MOONM.visible=false;STARS.visible=false}}
+function skyLeave(){if(TUT&&TUT.mode=='sky')tutEnd(false);if(!SKY)return;if(skyGuest())skyGuestSave();skyStore();SKY=false;HB=HB0;plants.clear();for(const d of drops)world.remove(d.m);drops=[];for(const m of mobs)world.remove(m.model.g);mobs=[];npcs=[];FLON=false;FQ.clear();skyLight(1);applyTheme('sky');if(SUNM){SUNM.position.set(140,170,-230);HALO.position.set(139,169,-229);MOONM.visible=false;STARS.visible=false}}
 function skySpawn(){const b=skyData&&skyData.spawn;if(Array.isArray(b)&&isBed(get(b[0],b[1],b[2]))){let y=b[1]+1;return{x:b[0]+.5,y:b[1]+.6,z:b[2]+.5}}
  let y=SURF+1;while(collide(.5,y,.5)&&y<60)y++;return{x:.5,y,z:.5}}
 function skyBreakTime(b){if(b==B.LEAF||b==B.CROP)return .15;if(SHP[b]){const k=SHP[b].k;if(SHNS.has(k)||k=='lantern')return .1;if(k=='pane')return .3;if(SHP[b].m==4||k=='fence')return 1.6/AXM[me.axe||0];return 2/PMUL[me.pick||0]}if(b==B.TCHEST)return 1.2/AXM[me.axe||0];if(b==B.HAY||b==67)return .4;if(b==B.GLASS||b==B.GLOW)return .35;if(b==B.GRASS||b==B.DIRT||b==B.SAND||b==B.SOUL)return .55;if(b==B.NRACK)return .35;
@@ -2790,6 +2851,7 @@ function openSkyMenu(msg){$('#skcoins').textContent=PROF.coins+' coins';const l=
 async function skyExport(id){const d=skyLoad(id);if(!d){openSkyMenu('That save is missing.');return}const fname=(cleanTxt(d.name||'island',24).replace(/[^a-z0-9_-]+/gi,'-')||'island')+'.bwsky';const data=JSON.stringify(Object.assign({bwsky:1},d));
  let dl=null;try{dl=window.claude&&typeof window.claude.use=='function'?await window.claude.use('downloads'):null}catch(e){}
  if(dl){try{await dl.save({filename:fname,data});$('#skmsg').textContent='Saved '+fname+'. Use "Import from a file" to load it later, on any computer.';return}catch(e){$('#skmsg').textContent='The file was not saved.';return}}
+ if(NET.via!='claude'&&!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#skmsg').textContent='Saved '+fname+' to your downloads. Use "Import from a file" to load it later, on any computer.';return}catch(e){}}
  try{await navigator.clipboard.writeText(data);$('#skmsg').textContent='Downloads are not available here, so the save was copied to your clipboard instead. Paste it into a text file named '+fname+'.'}catch(e){$('#skmsg').textContent='Saving files is not available here.'}}
 $('#skym').addEventListener('click',ev=>{const t=ev.target;
  if(t.dataset.skp){startSky(t.dataset.skp);return}
@@ -2858,7 +2920,49 @@ function myTag(){if(!me||!me.model)return;if(me.model.myTag)me.model.g.remove(me
 $('#setclose').onclick=()=>{closeAll();lock()};
 /* ---------------- menus ---------------- */
 document.querySelectorAll('#diff .btn').forEach(b=>b.onclick=()=>{DIFF=b.dataset.d;document.querySelectorAll('#diff .btn').forEach(x=>x.classList.toggle('on',x==b))});
-function start(){ac();hide('#intro');hide('#menu');hide('#over');hide('#pause');hide('#dead');newGame();state='play';paused=false;camMode=0;$('#hud').style.display='block';$('#hud').classList.remove('lobby');
+/* ---------------- tutorial: one step at a time, each one checks what the player did ---------------- */
+let TUT=null;
+const TC=(pc,tp)=>IS_TOUCH?tp:pc;
+const TUT_BW=[
+ {t:()=>TC('Walk around with <b>W A S D</b>.','Push the <b>joystick</b> on the left to walk.'),ok:T=>Math.hypot(me.x-T.x0,me.z-T.z0)>4},
+ {t:()=>TC('Move the <b>mouse</b> to look around. (Click the game first if the mouse is not locked.)','Drag your finger on the <b>right side</b> of the screen to look around.'),ok:T=>T.turn>1.4},
+ {t:()=>TC('Press <b>Space</b> to jump.','Tap <b>Jump</b>.'),ok:T=>T.jumped},
+ {t:()=>'Your island has a <b>generator</b> next to your bed: it spits out <b style="color:#ddd">iron</b> and <b style="color:#ffd84a">gold</b>. Stand on it until you have <b>8 iron</b>.',ok:()=>me.res.iron>=8,go:()=>{const t=teams[me.team];return t&&t.gen?t.gen:null}},
+ {t:()=>TC('Walk up to the <b>shopkeeper</b> on your island and press <b>E</b> (or right-click them).','Walk up to the <b>shopkeeper</b> on your island and tap <b>Use</b>.'),ok:()=>shopOpen},
+ {t:()=>'Buy <b>wool</b> with your iron: it is the first thing in the <b>Blocks</b> tab.',ok:()=>me.it.wool>0},
+ {t:()=>TC('Close the shop. Look down at the edge of your island and <b>right-click</b> to place <b>5 blocks</b>. That is how you build bridges to other islands!','Close the shop. Look down at the edge of your island and tap <b>Use</b> to place <b>5 blocks</b>. That is how you build bridges to other islands!')+' <span class="chk">'+'■'.repeat(Math.min(5,TUT.placed))+'</span>',ok:T=>T.placed>=5},
+ {t:()=>TC('Switch items: press <b>1-9</b> or <b>scroll</b> the mouse wheel.','Switch items: <b>tap a slot</b> in the hotbar at the bottom.'),ok:T=>selId!==T.sel0,init:T=>{T.sel0=selId}},
+ {t:()=>TC('<b>Hold left-click</b> on one of your blocks to break it.','<b>Hold Hit</b> while looking at one of your blocks to break it.'),ok:T=>T.mine.some(k=>{const [x,y,z]=unkey(k);return !get(x,y,z)})},
+ {t:()=>'<b>How to win:</b> break the other teams\' <b>beds</b>, then knock them out. Without a bed you can\'t come back, so <b>cover your own bed</b> with blocks!<br>The bots wake up when you press the button.',btn:'Start the fight!'}];
+const TUT_SKY=[
+ {t:()=>TC('<b>Hold left-click</b> on the tree trunk to chop <b>3 oak logs</b>.','<b>Hold Hit</b> on the tree trunk to chop <b>3 oak logs</b>.'),ok:()=>(me.it.log|0)>=3},
+ {t:()=>TC('Press <b>C</b> to craft: make <b>planks</b>, then a <b>crafting table</b>.','Tap <b>Craft</b>: make <b>planks</b>, then a <b>crafting table</b>.'),ok:()=>(me.it.ctable|0)>=1||[...W.values()].includes(B.CTABLE)},
+ {t:()=>'Mine <b>4 cobblestone</b> at the generator, where the water meets the lava. It grows back every time!',ok:()=>(me.it.cobble|0)>=4},
+ {t:()=>TC('Stand next to your crafting table, press <b>C</b> and craft a <b>stone pickaxe</b>.','Stand next to your crafting table, tap <b>Craft</b> and make a <b>stone pickaxe</b>.'),ok:()=>(me.pick|0)>=2},
+ {t:()=>'<b>Watch out at night:</b> zombies, skeletons, spiders and creepers spawn in the dark. Build a shelter or light it up with <b>torches</b> (coal + stick). The <b>Goals</b> tab in crafting shows what to do next. Have fun!',btn:'Got it!'}];
+function tutStart(mode){TUT={mode,steps:mode=='sky'?TUT_SKY:TUT_BW,i:-1,placed:0,mine:[],turn:0,jumped:false,lastYaw:me?me.yaw:0,fight:false,doneT:0};tutNext();$('#tut').style.display='block'}
+function tutNext(){if(!TUT)return;TUT.i++;TUT.doneT=0;$('#tut').classList.remove('ok');
+ if(TUT.i>=TUT.steps.length){tutEnd(true);return}const st=TUT.steps[TUT.i];TUT.x0=me.x;TUT.z0=me.z;TUT.turn=0;TUT.jumped=false;if(st.init)st.init(TUT);tutDraw();tone(880,.08,'sine',.05)}
+function tutDraw(){if(!TUT)return;const st=TUT.steps[TUT.i];if(!st)return;$('#tutstep').textContent=(TUT.mode=='sky'?'Skyblock guide':'Tutorial')+' · step '+(TUT.i+1)+' of '+TUT.steps.length;$('#tuttx').innerHTML=st.t();
+ $('#tutdots').innerHTML=TUT.steps.map((_,i)=>`<i class="${i<TUT.i?'d':i==TUT.i?'c':''}"></i>`).join('');
+ $('#tutb').innerHTML=st.btn?(IS_TOUCH?'':'<span style="align-self:center;color:#aaa;font-size:14px">press Enter or click</span>')+`<button class="go" id="tutgo">${st.btn}</button>`:(IS_TOUCH?'':'<span style="align-self:center;color:#888;font-size:13px">press Esc to free the mouse</span>')+`<button id="tutskip">Skip this step</button>`}
+function tutBtn(){const st=TUT&&TUT.steps[TUT.i];if(!st||!st.btn)return false;if(TUT.mode=='bw')TUT.fight=true;tutNext();return true}
+addEventListener('keydown',e=>{if(TUT&&e.code=='Enter'&&!chatOpen&&tutBtn())e.stopImmediatePropagation()},true);
+addEventListener('mousedown',e=>{if(TUT&&e.button==0&&state=='play'&&document.pointerLockElement&&tutBtn()){e.stopImmediatePropagation()}},true);
+function tutEnd(done){if(!TUT)return;const m=TUT.mode;TUT=null;$('#tut').style.display='none';
+ if(m=='bw'){PROF.tut=1;saveProf();if(done){showTitle('FIGHT!','Break the other beds. Good luck!','#ffd84a',3);SFX.win&&SFX.win()}}else{PROF.tutSky=1;saveProf()}}
+function tutTick(dt){if(!TUT||!me)return;const st=TUT.steps[TUT.i];if(!st)return;{const vis=q=>{const e=document.querySelector(q);return e&&getComputedStyle(e).display!='none'};$('#tut').classList.toggle('low',shopOpen||vis('#inv')||vis('#craft')||vis('#chest'))}
+ let dy=me.yaw-TUT.lastYaw;TUT.lastYaw=me.yaw;if(Math.abs(dy)<1)TUT.turn+=Math.abs(dy);if(me.vy>4&&!me.onG)TUT.jumped=true;
+ if(st.ok&&TUT.doneT==0&&st.ok(TUT)){TUT.doneT=.9;$('#tut').classList.add('ok');$('#tuttx').innerHTML='<span class="chk">✔ Nice!</span> '+$('#tuttx').innerHTML;tone(1320,.1,'sine',.06)}
+ if(TUT.doneT>0){TUT.doneT-=dt;if(TUT.doneT<=0)tutNext();return}
+ if(st.t&&TUT.i==6)$('#tuttx').innerHTML=st.t()}
+$('#tut').addEventListener('click',e=>{if(e.target.id=='tutx'){if(TUT&&TUT.mode=='bw')TUT.fight=true;tutEnd(false);lock()}else if(e.target.id=='tutskip'){tutNext();lock()}else if(e.target.id=='tutgo'){tutBtn();lock()}});
+$('#tutyes').onclick=()=>{hide('#tutask');CFG={map:'sky',name:'Tutorial',mode:'solos',diff:'easy',gen:1,peace:null,len:60,starter:false,cover:false};DIFF='easy';start0();tutStart('bw')};
+$('#tutno').onclick=()=>{hide('#tutask');PROF.tut=1;saveProf();start0()};
+$('#hhow').onclick=()=>{ac();hide('#menu');show('#tutask')};
+// the first match ever asks if you want the tutorial
+function start(){if(!PROF.tut&&!(NET.mp)&&CFG.name!='Tutorial'&&state!='tut'){hide('#menu');hide('#modes');show('#tutask');return}start0()}
+function start0(){if(TUT)tutEnd(false);ac();hide('#intro');hide('#menu');hide('#over');hide('#pause');hide('#dead');newGame();state='play';paused=false;camMode=0;$('#hud').style.display='block';$('#hud').classList.remove('lobby');
  feed('<b style="color:#ffe066">Protect your bed and destroy the enemy beds.</b>');feed('Collect iron and gold at your generator, then shop with E next to the shopkeeper.');
  showTitle(MODES[CFG.mode].n.toUpperCase(),CFG.name+' · protect your bed!','#ffe066',3);lock()}
 $('#play').onclick=enterLobby;$('#quick').onclick=()=>{CFG={map:'random',name:'Quick play',mode:'solos',diff:DIFF,gen:1,peace:null,len:60,starter:false,cover:false};start()};$('#again').onclick=()=>{if($('#again').dataset.hc){delete $('#again').dataset.hc;enterLobby();setTimeout(()=>{openSkyMenu();$('#skhard').checked=true},60);return}if(NET.mp||NET.party){if(NET.host){netEndMatch();partyStart()}else{enterLobby();setTimeout(openFriends,50)}}else start()};
@@ -2869,7 +2973,7 @@ $('#quit').onclick=()=>{if(state=='lobby')toMenu();else enterLobby()};$('#tomenu
 const _sp=setPause;
 
 buildLobby();state='menu';hide('#load');runIntro();requestAnimationFrame(loop);
-window.__bw={closeAll,skyPlace:(e,id,h)=>skyPlaceSpecial(e,id,h),lightAt,META,animModel,get keys(){return keys},get gens(){return gens},get chests(){return chests},get CFG(){return CFG},applyTheme,NET,placeBlock,hurt,startSky,skyBreak,skyStore,get skyData(){return skyData},get plants(){return plants},get mobs(){return mobs},newMob,get drops(){return drops},skyGive,fstep,get FL(){return FL},get FQ(){return FQ},setFluid,addXP,get skyClock(){return skyClock},set skyClock(v){skyClock=v},openCraft,get SKY(){return SKY},ray,lookDir,eye,setB,phys,get SOL(){return SOL},solidAt,get npcs(){return npcs},get deco(){return deco},lobbyUp:lobbyUpdate,breakBed,endNow:checkWin,enterLobby,lobby:()=>({npcs:lobbyNpcs.length}),setCFG:c=>{CFG=Object.assign(CFG,c)},PROF,openModes,openServers,openWardrobe,BOWZ,use:useItem,anim:(e,sp,dt)=>animModel(e,e.model,sp,dt),melee,BOWD,BOWI,shoot:shootArrow,arrowStep,get proj(){return proj},draw:(on,t)=>{drawing=on;drawT=t},fov:()=>camera.fov,get,FPR,fpRefresh,icon,mus:()=>MUS,get ents(){return ents},get teams(){return teams},get me(){return me},update,start,setDiff:d=>DIFF=d,get time(){return time},buy,get state(){return state},
+window.__bw={get selId(){return selId},get selSlot(){return selSlot},get paused(){return paused},get camMode(){return camMode},closeAll,skyPlace:(e,id,h)=>skyPlaceSpecial(e,id,h),lightAt,META,animModel,get keys(){return keys},get gens(){return gens},get chests(){return chests},get CFG(){return CFG},applyTheme,NET,placeBlock,hurt,startSky,skyBreak,skyStore,get skyData(){return skyData},get plants(){return plants},get mobs(){return mobs},newMob,get drops(){return drops},skyGive,fstep,get FL(){return FL},get FQ(){return FQ},setFluid,addXP,get skyClock(){return skyClock},set skyClock(v){skyClock=v},openCraft,get SKY(){return SKY},ray,lookDir,eye,setB,phys,get SOL(){return SOL},solidAt,get npcs(){return npcs},get deco(){return deco},lobbyUp:lobbyUpdate,breakBed,endNow:checkWin,enterLobby,lobby:()=>({npcs:lobbyNpcs.length}),setCFG:c=>{CFG=Object.assign(CFG,c)},PROF,openModes,openServers,openWardrobe,BOWZ,use:useItem,anim:(e,sp,dt)=>animModel(e,e.model,sp,dt),melee,BOWD,BOWI,shoot:shootArrow,arrowStep,get proj(){return proj},draw:(on,t)=>{drawing=on;drawT=t},fov:()=>camera.fov,get,FPR,fpRefresh,icon,mus:()=>MUS,get ents(){return ents},get teams(){return teams},get me(){return me},update,start:start0,setDiff:d=>DIFF=d,get time(){return time},buy,get state(){return state},
  cam:(x,y,z,lx,ly,lz)=>{state='shot';camera.position.set(x,y,z);camera.lookAt(lx,ly,lz)},render:()=>renderer.render(scene,camera),setPause,get over(){return over}};
 }
 </script>
